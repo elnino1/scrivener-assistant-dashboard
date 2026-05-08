@@ -33,8 +33,8 @@ describe('stub pages', () => {
     expect(document.querySelector('.animate-spin')).toBeInTheDocument()
   })
 
-  it('renders ViewerPage', () => {
+  it('renders ViewerPage loading state', () => {
     render(<MemoryRouter future={future}><ViewerPage /></MemoryRouter>)
-    expect(screen.getByRole('heading', { name: /viewer/i })).toBeInTheDocument()
+    expect(document.querySelector('.animate-spin')).toBeInTheDocument()
   })
 })
