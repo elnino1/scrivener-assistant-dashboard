@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { parseRegistry } from '../lib/registry'
 import { readFile, listEntries } from '../lib/filesystem'
 import { extractFrontmatter, inferReviewStatus } from '../lib/parser'
-import type { AssistantData, DashboardConfig, Scene } from '../lib/models'
+import type { AssistantData, DashboardConfig, FileEntry, Scene } from '../lib/models'
 
 const DEFAULT_CONFIG: DashboardConfig = {
   metadata_columns: ['Score', 'Personnages présents'],
@@ -48,7 +48,10 @@ async function readConfig(
   }
 }
 
-async function buildScenes(root: FileSystemDirectoryHandle, registryText: string): Promise<Scene[]> {
+async function buildScenes(
+  registryText: string,
+  reviewFiles: FileEntry[],
+): Promise<Scene[]> {
   const { scenes: registryScenes } = parseRegistry(registryText)
 
   return Promise.all(
@@ -56,14 +59,10 @@ async function buildScenes(root: FileSystemDirectoryHandle, registryText: string
       let frontmatterData: Record<string, unknown> | null = null
 
       if (rs.hasReview) {
-        const reviewsDir = await getSubDir(root, 'reviews')
-        if (reviewsDir) {
-          const allReviews = await listEntries(reviewsDir)
-          const match = allReviews.find(e => e.path.includes(rs.uuid))
-          if (match) {
-            const text = await readFile(match.handle)
-            frontmatterData = extractFrontmatter(text).data as Record<string, unknown>
-          }
+        const match = reviewFiles.find(e => e.path.includes(rs.uuid))
+        if (match) {
+          const text = await readFile(match.handle)
+          frontmatterData = extractFrontmatter(text).data as Record<string, unknown>
         }
       }
 
@@ -105,10 +104,15 @@ export function useAssistantData(
         const registryText = await readFile(registryHandle)
         const { project, generatedAt } = parseRegistry(registryText)
 
-        const [scenes, config, worldFiles, noteFiles, stateFiles, promptFiles] =
+        const reviewFiles = await getSubDir(handle!, 'reviews').then(d =>
+          d ? listEntries(d) : [],
+        )
+
+        const [scenes, config, summaryFiles, worldFiles, noteFiles, stateFiles, promptFiles] =
           await Promise.all([
-            buildScenes(handle!, registryText),
+            buildScenes(registryText, reviewFiles),
             readConfig(handle!),
+            getSubDir(handle!, 'summaries').then(d => (d ? listEntries(d) : [])),
             getSubDir(handle!, 'world').then(d => (d ? listEntries(d) : [])),
             getSubDir(handle!, 'notes').then(d => (d ? listEntries(d) : [])),
             getSubDir(handle!, 'state').then(d => (d ? listEntries(d) : [])),
@@ -121,6 +125,8 @@ export function useAssistantData(
           generatedAt,
           scenes,
           config,
+          reviewFiles,
+          summaryFiles,
           worldFiles,
           noteFiles,
           stateFiles,

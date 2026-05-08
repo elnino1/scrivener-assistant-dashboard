@@ -44,6 +44,8 @@ const mockData: AssistantData = {
     },
   ],
   config: mockConfig,
+  reviewFiles: [],
+  summaryFiles: [],
   worldFiles: [],
   noteFiles: [],
   stateFiles: [],

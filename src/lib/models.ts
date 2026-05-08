@@ -34,6 +34,8 @@ export interface AssistantData {
   generatedAt: string
   scenes: Scene[]
   config: DashboardConfig
+  reviewFiles: FileEntry[]
+  summaryFiles: FileEntry[]
   worldFiles: FileEntry[]
   noteFiles: FileEntry[]
   stateFiles: FileEntry[]
