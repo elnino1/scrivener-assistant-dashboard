@@ -5,6 +5,7 @@ import StatsBar from '../components/overview/StatsBar'
 import ProgressionTree from '../components/overview/ProgressionTree'
 import SceneGrid from '../components/overview/SceneGrid'
 import ColumnConfigPanel from '../components/overview/ColumnConfigPanel'
+import EmptyState from '../components/ui/EmptyState'
 import type { AppShellContext } from '../components/layout/AppShell'
 
 export default function DashboardPage() {
@@ -19,6 +20,14 @@ export default function DashboardPage() {
     }
     return Array.from(set).sort()
   }, [data.scenes])
+
+  if (data.scenes.length === 0) {
+    return (
+      <div className="flex-1">
+        <EmptyState message="Aucune scène trouvée dans le registre." />
+      </div>
+    )
+  }
 
   return (
     <div className="flex-1 overflow-y-auto bg-gray-50">

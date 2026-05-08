@@ -27,8 +27,14 @@ export default function AppShell() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
         <p className="text-sm text-red-600">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+        >
+          Réessayer
+        </button>
       </div>
     )
   }

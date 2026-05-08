@@ -23,6 +23,7 @@ export default function MarkdownViewer({ file, scenes }: MarkdownViewerProps) {
   const [body, setBody] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
     setLoading(true)
@@ -35,7 +36,7 @@ export default function MarkdownViewer({ file, scenes }: MarkdownViewerProps) {
       })
       .catch(err => setError(err instanceof Error ? err.message : 'Erreur de lecture'))
       .finally(() => setLoading(false))
-  }, [file])
+  }, [file, retryKey])
 
   const scene = findSceneForFile(file, scenes)
 
@@ -49,7 +50,15 @@ export default function MarkdownViewer({ file, scenes }: MarkdownViewerProps) {
 
   if (error) {
     return (
-      <div className="py-8 text-center text-sm text-red-500">{error}</div>
+      <div className="flex flex-col items-center gap-3 py-8 text-center">
+        <p className="text-sm text-red-500">{error}</p>
+        <button
+          onClick={() => setRetryKey(k => k + 1)}
+          className="rounded border border-gray-200 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50"
+        >
+          Réessayer
+        </button>
+      </div>
     )
   }
 
