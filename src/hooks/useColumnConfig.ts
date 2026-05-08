@@ -1,10 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { loadColumnConfig, saveColumnConfig } from '../lib/indexeddb'
+import { DEFAULT_DASHBOARD_CONFIG } from '../lib/models'
 import type { DashboardConfig } from '../lib/models'
-
-const DEFAULT_CONFIG: DashboardConfig = {
-  metadata_columns: ['Score', 'Personnages présents'],
-}
 
 interface UseColumnConfigResult {
   columnConfig: DashboardConfig
@@ -14,7 +11,7 @@ interface UseColumnConfigResult {
 
 export function useColumnConfig(seed?: DashboardConfig): UseColumnConfigResult {
   const seedRef = useRef(seed)
-  const [columnConfig, setColumnConfig] = useState<DashboardConfig>(seed ?? DEFAULT_CONFIG)
+  const [columnConfig, setColumnConfig] = useState<DashboardConfig>(seed ?? DEFAULT_DASHBOARD_CONFIG)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

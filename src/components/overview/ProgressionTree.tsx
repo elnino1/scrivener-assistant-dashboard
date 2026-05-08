@@ -72,8 +72,8 @@ function TreeNodeView({ node }: { node: TreeNode }) {
             max={node.totalCount}
             label={`${node.writtenCount} / ${node.totalCount} rédigées`}
           />
-          {node.children.map(child => (
-            <TreeNodeView key={child.label} node={child} />
+          {node.children.map((child, i) => (
+            <TreeNodeView key={`${child.label}-${i}`} node={child} />
           ))}
         </div>
       )}

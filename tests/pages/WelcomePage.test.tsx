@@ -30,7 +30,12 @@ vi.mock('react-router-dom', async (importOriginal) => {
 })
 
 function makeDir(): FileSystemDirectoryHandle {
-  return { kind: 'directory', name: 'test-assistant' } as unknown as FileSystemDirectoryHandle
+  return {
+    kind: 'directory',
+    name: 'test-assistant',
+    queryPermission: vi.fn().mockResolvedValue('granted'),
+    requestPermission: vi.fn().mockResolvedValue('granted'),
+  } as unknown as FileSystemDirectoryHandle
 }
 
 beforeEach(() => {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import rehypeSanitize from 'rehype-sanitize'
 import type { FileEntry, Scene } from '../../lib/models'
 import { readFile } from '../../lib/filesystem'
 import { extractFrontmatter } from '../../lib/parser'
@@ -66,7 +67,7 @@ export default function MarkdownViewer({ file, scenes }: MarkdownViewerProps) {
     <div>
       {scene && <SceneMetaPanel scene={scene} />}
       <div className="prose prose-sm max-w-none [&_blockquote]:border-l-4 [&_blockquote]:border-gray-300 [&_blockquote]:pl-4 [&_blockquote]:text-gray-600 [&_code]:rounded [&_code]:bg-gray-100 [&_code]:px-1 [&_pre]:rounded-lg [&_pre]:bg-gray-100 [&_pre]:p-4 [&_table]:border-collapse [&_td]:border [&_td]:border-gray-300 [&_td]:px-3 [&_td]:py-1 [&_th]:border [&_th]:border-gray-300 [&_th]:bg-gray-50 [&_th]:px-3 [&_th]:py-1">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{body ?? ''}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>{body ?? ''}</ReactMarkdown>
       </div>
     </div>
   )

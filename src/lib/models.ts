@@ -22,6 +22,10 @@ export interface DashboardConfig {
   metadata_columns: string[]
 }
 
+export const DEFAULT_DASHBOARD_CONFIG: DashboardConfig = {
+  metadata_columns: ['Score', 'Personnages présents'],
+}
+
 export interface FileEntry {
   path: string
   handle: FileSystemFileHandle

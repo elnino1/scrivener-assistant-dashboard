@@ -133,7 +133,7 @@ function GroupNode({
           {item.children.map((child, i) =>
             child.kind === 'group' ? (
               <GroupNode
-                key={child.label}
+                key={`${child.label}-${i}`}
                 item={child}
                 activeFile={activeFile}
                 onSelect={onSelect}
@@ -141,7 +141,7 @@ function GroupNode({
               />
             ) : (
               <FileItem
-                key={i}
+                key={child.scene.uuid}
                 entry={child.fileEntry}
                 label={child.label}
                 active={!!child.fileEntry && child.fileEntry === activeFile}
@@ -211,10 +211,10 @@ function SceneHierarchySection({
 
   return (
     <Section title={title}>
-      {tree.map(item =>
+      {tree.map((item, i) =>
         item.kind === 'group' ? (
           <GroupNode
-            key={item.label}
+            key={`${item.label}-${i}`}
             item={item}
             activeFile={activeFile}
             onSelect={onSelect}

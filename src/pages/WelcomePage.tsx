@@ -14,6 +14,16 @@ export default function WelcomePage() {
 
   async function openFolder(handle: FileSystemDirectoryHandle) {
     setError(null)
+    // Re-request permission if it lapsed (e.g. after browser restart).
+    // Must run inside a user-gesture handler.
+    const perm = await handle.queryPermission({ mode: 'read' })
+    if (perm !== 'granted') {
+      const result = await handle.requestPermission({ mode: 'read' })
+      if (result !== 'granted') {
+        setError('Permission refusée. Choisissez à nouveau le dossier.')
+        return
+      }
+    }
     const valid = await validateAssistantFolder(handle)
     if (!valid) {
       setError(
