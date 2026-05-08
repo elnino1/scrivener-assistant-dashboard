@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Scene, FileEntry } from '../../lib/models'
 
 // ── hierarchy building ────────────────────────────────────────────────────────
@@ -195,18 +196,18 @@ function SceneHierarchySection({
   activeFile: FileEntry | null
   onSelect: (f: FileEntry) => void
 }) {
+  const { t } = useTranslation()
   const fileMap = buildFileMap(files, scenes)
   const tree = buildHierarchy(scenes, fileMap)
 
   if (tree.length === 0) {
     return (
       <Section title={title}>
-        <p className="py-1 text-xs text-gray-400">Aucun fichier.</p>
+        <p className="py-1 text-xs text-gray-400">{t('sidebar.noFiles')}</p>
       </Section>
     )
   }
 
-  // forcedOpen when activeFile is in this section
   const forcedOpen = activeFile != null && files.some(f => f === activeFile)
 
   return (
@@ -246,6 +247,7 @@ function WorldSection({
   activeFile: FileEntry | null
   onSelect: (f: FileEntry) => void
 }) {
+  const { t } = useTranslation()
   const groups = new Map<string | null, FileEntry[]>()
   for (const f of files) {
     const slash = f.path.indexOf('/')
@@ -258,7 +260,7 @@ function WorldSection({
   const subGroups = Array.from(groups.entries()).filter(([k]) => k !== null) as [string, FileEntry[]][]
 
   return (
-    <Section title="Monde">
+    <Section title={t('sidebar.world')}>
       {topLevel.map(f => (
         <FileItem
           key={f.path}
@@ -328,10 +330,11 @@ function FlatSection({
   activeFile: FileEntry | null
   onSelect: (f: FileEntry) => void
 }) {
+  const { t } = useTranslation()
   return (
     <Section title={title}>
       {files.length === 0 ? (
-        <p className="py-1 text-xs text-gray-400">Aucun fichier.</p>
+        <p className="py-1 text-xs text-gray-400">{t('sidebar.noFiles')}</p>
       ) : (
         files.map(f => (
           <FileItem
@@ -373,26 +376,27 @@ export default function Sidebar({
   activeFile,
   onSelect,
 }: SidebarProps) {
+  const { t } = useTranslation()
   return (
     <nav className="h-full overflow-y-auto border-r border-gray-200 bg-white text-sm">
       <SceneHierarchySection
-        title="Révisions"
+        title={t('sidebar.reviews')}
         scenes={scenes}
         files={reviewFiles}
         activeFile={activeFile}
         onSelect={onSelect}
       />
       <SceneHierarchySection
-        title="Résumés"
+        title={t('sidebar.summaries')}
         scenes={scenes}
         files={summaryFiles}
         activeFile={activeFile}
         onSelect={onSelect}
       />
       <WorldSection files={worldFiles} activeFile={activeFile} onSelect={onSelect} />
-      <FlatSection title="État" files={stateFiles} activeFile={activeFile} onSelect={onSelect} />
-      <FlatSection title="Notes" files={noteFiles} activeFile={activeFile} onSelect={onSelect} />
-      <FlatSection title="Invites" files={promptFiles} activeFile={activeFile} onSelect={onSelect} />
+      <FlatSection title={t('sidebar.state')} files={stateFiles} activeFile={activeFile} onSelect={onSelect} />
+      <FlatSection title={t('sidebar.notes')} files={noteFiles} activeFile={activeFile} onSelect={onSelect} />
+      <FlatSection title={t('sidebar.prompts')} files={promptFiles} activeFile={activeFile} onSelect={onSelect} />
     </nav>
   )
 }

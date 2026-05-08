@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeSanitize from 'rehype-sanitize'
+import { useTranslation } from 'react-i18next'
 import type { FileEntry, Scene } from '../../lib/models'
 import { readFile } from '../../lib/filesystem'
 import { extractFrontmatter } from '../../lib/parser'
@@ -21,6 +22,9 @@ interface MarkdownViewerProps {
 }
 
 export default function MarkdownViewer({ file, scenes }: MarkdownViewerProps) {
+  const { t } = useTranslation()
+  const tRef = useRef(t)
+  tRef.current = t
   const [body, setBody] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -35,7 +39,7 @@ export default function MarkdownViewer({ file, scenes }: MarkdownViewerProps) {
         const { body: content } = extractFrontmatter(text)
         setBody(content)
       })
-      .catch(err => setError(err instanceof Error ? err.message : 'Erreur de lecture'))
+      .catch(err => setError(err instanceof Error ? err.message : tRef.current('viewer.readError')))
       .finally(() => setLoading(false))
   }, [file, retryKey])
 
@@ -57,7 +61,7 @@ export default function MarkdownViewer({ file, scenes }: MarkdownViewerProps) {
           onClick={() => setRetryKey(k => k + 1)}
           className="rounded border border-gray-200 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50"
         >
-          Réessayer
+          {t('viewer.retry')}
         </button>
       </div>
     )

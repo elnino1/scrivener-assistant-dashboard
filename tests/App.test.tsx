@@ -23,7 +23,7 @@ vi.mock('../src/hooks/useFileSystem', () => ({
 describe('routing', () => {
   it('renders WelcomePage', async () => {
     render(<MemoryRouter future={future}><WelcomePage /></MemoryRouter>)
-    expect(await screen.findByRole('button', { name: /choisir/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /choose a folder/i })).toBeInTheDocument()
   })
 
   it('AppShell shows spinner while loading persisted handle', () => {

@@ -22,7 +22,7 @@ npm install
 npm run dev        # → http://localhost:5173
 ```
 
-Open the app, click **Choisir un dossier…**, and select the `.ai-assistant` folder inside your `.scriv` project. The app remembers the folder between sessions (stored in browser IndexedDB).
+Open the app, click **Choose a folder…**, and select the `.ai-assistant` folder inside your `.scriv` project. The app remembers the folder between sessions (stored in browser IndexedDB).
 
 ---
 
@@ -31,12 +31,12 @@ Open the app, click **Choisir un dossier…**, and select the `.ai-assistant` fo
 ### First launch
 
 1. Open `http://localhost:5173` in Chrome or Edge.
-2. Click **Choisir un dossier…**.
+2. Click **Choose a folder…**.
 3. Navigate to your Scrivener project (`.scriv` file), then into the `.ai-assistant` subfolder inside it. Click **Select**.
 4. Chrome will ask for read permission — click **Allow**.
 5. You land on the Dashboard.
 
-On subsequent visits the app shows a **Continuer avec** button for your last folder. Click it; Chrome may ask for permission again after a browser restart.
+On subsequent visits the app shows a **Continue with** button for your last folder. Click it; Chrome may ask for permission again after a browser restart.
 
 ### Dashboard
 
@@ -46,12 +46,12 @@ Six numbers at the top:
 
 | Stat | Meaning |
 |---|---|
-| Scènes | Total scene count in the registry |
-| Rédigées | Scenes with a Scrivener status that is neither blank nor "To Do" |
-| Mots | Sum of word counts across all scenes |
-| À réviser | Scenes with no review file yet |
-| En cours | Scenes with a review file (status not yet "rewritten") |
-| Réécrites | Scenes whose review file has `status: rewritten` in its YAML frontmatter |
+| Scenes | Total scene count in the registry |
+| Written | Scenes with a Scrivener status that is neither blank nor "To Do" |
+| Words | Sum of word counts across all scenes |
+| To review | Scenes with no review file yet |
+| In progress | Scenes with a review file (status not yet "rewritten") |
+| Rewritten | Scenes whose review file has `status: rewritten` in its YAML frontmatter |
 
 #### Progression tree
 
@@ -61,13 +61,13 @@ A collapsible tree that mirrors your binder hierarchy (book → thread → arc).
 
 Every scene in one scrollable table. Fixed columns:
 
-- **Scène** — title, links to the Viewer for that scene's review file
-- **Fil narratif** — breadcrumb of the binder path (all levels above the scene)
-- **Statut** — raw Scrivener status label
-- **Mots** — word count
-- **Révision** — review status badge + relative date of last update
+- **Scene** — title, links to the Viewer for that scene's review file
+- **Narrative thread** — breadcrumb of the binder path (all levels above the scene)
+- **Status** — raw Scrivener status label
+- **Words** — word count
+- **Review** — review status badge + relative date of last update
 
-**Configurable columns:** Click **Configurer les colonnes** to pick which `custom_metadata` fields appear as extra columns. Your selection is persisted between sessions. Click **Réinitialiser** to revert to the defaults from your `dashboard.config.json`.
+**Configurable columns:** Click **Displayed columns** to pick which `custom_metadata` fields appear as extra columns. Your selection is persisted between sessions. Click **Reset** to revert to the defaults from your `dashboard.config.json`.
 
 **Thread filter:** If your project has multiple narrative threads (second level of the binder path), a dropdown appears above the table. Pick a thread to hide all other scenes.
 
@@ -83,12 +83,12 @@ Six collapsible sections mirror the folders in `.ai-assistant`:
 
 | Section | Content |
 |---|---|
-| Révisions | Review files, organized by book → thread → arc → scene |
-| Résumés | Summary files, same hierarchy |
-| Monde | World-building files; `characters/` and `locations/` are grouped |
-| État | Flat list of state files |
+| Reviews | Review files, organized by book → thread → arc → scene |
+| Summaries | Summary files, same hierarchy |
+| World | World-building files; `characters/` and `locations/` are grouped |
+| State | Flat list of state files |
 | Notes | Flat list of note files |
-| Invites | Flat list of prompt files |
+| Prompts | Flat list of prompt files |
 
 Scenes without a file are shown as muted labels (non-clickable). The currently open file is highlighted in blue.
 
@@ -101,11 +101,11 @@ Scenes without a file are shown as muted labels (non-clickable). The currently o
 
 #### Prev / Next navigation
 
-When a file is open, **← Précédent** and **Suivant →** navigate within the same section (e.g., through all review files in order). The counter shows your position.
+When a file is open, **← Previous** and **Next →** navigate within the same section (e.g., through all review files in order). The counter shows your position.
 
 ### Changing your project
 
-Click **Changer de livre** in the top bar. This clears the saved folder from IndexedDB and returns to the welcome screen, where you can pick a different `.ai-assistant` folder.
+Click **Change book** in the top bar. This clears the saved folder from IndexedDB and returns to the welcome screen, where you can pick a different `.ai-assistant` folder.
 
 ---
 
@@ -115,7 +115,7 @@ Create or edit `.ai-assistant/dashboard.config.json`:
 
 ```json
 {
-  "metadata_columns": ["Score", "Personnages présents", "Lieu"]
+  "metadata_columns": ["Score", "Characters present", "Location"]
 }
 ```
 
@@ -123,13 +123,28 @@ The keys must match exactly the keys used in your Scrivener custom metadata. The
 
 ---
 
+## Language
+
+The dashboard defaults to English. To switch to French, add a `"language"` field to `dashboard.config.json`:
+
+```json
+{
+  "metadata_columns": ["Score", "Personnages présents", "Lieu"],
+  "language": "fr"
+}
+```
+
+Supported values: `"en"` (default) and `"fr"`. The setting is persisted in the browser so the Welcome page also reflects your chosen language on subsequent visits. A page reload is required after changing the file.
+
+---
+
 ## Review status convention
 
 | Status | How it's determined |
 |---|---|
-| À réviser | No review file exists for this scene (`has_review: false` in the registry) |
-| En cours | A review file exists but its YAML frontmatter does not have `status: rewritten` |
-| Réécrit | Review file has `status: rewritten` (or `status: "rewritten"`) in frontmatter |
+| To review | No review file exists for this scene (`has_review: false` in the registry) |
+| In progress | A review file exists but its YAML frontmatter does not have `status: rewritten` |
+| Rewritten | Review file has `status: rewritten` (or `status: "rewritten"`) in frontmatter |
 
 ---
 
@@ -153,6 +168,7 @@ npm run lint         # ESLint
 | Language | TypeScript 5 (strict) |
 | Styling | Tailwind CSS v4 + @tailwindcss/typography |
 | Markdown | react-markdown + remark-gfm + rehype-sanitize |
+| i18n | i18next + react-i18next |
 | File access | File System Access API (browser-native) |
 | Persistence | IndexedDB via idb-keyval |
 | Routing | React Router v6 |
@@ -172,6 +188,12 @@ src/
 │   ├── usePersistedHandle.ts # IndexedDB read/write for the directory handle
 │   ├── useColumnConfig.ts    # Column selection with IndexedDB persistence
 │   └── useFileSystem.ts      # File System Access API wrappers
+├── i18n/
+│   ├── index.ts       # i18next init, persistLanguage, formatNumber
+│   ├── types.d.ts     # TypeScript module augmentation for type-safe t() keys
+│   └── locales/
+│       ├── en.ts      # English strings (default)
+│       └── fr.ts      # French strings
 ├── lib/
 │   ├── models.ts      # All TypeScript types + DEFAULT_DASHBOARD_CONFIG
 │   ├── registry.ts    # Parse scene_registry.json → typed data model
@@ -200,7 +222,8 @@ AppShell (layout route)
 
 - **No backend.** All file I/O goes through the File System Access API directly in the browser. The app never sends data to a server.
 - **AppShell owns loading.** `useAssistantData` and `usePersistedHandle` are called once in `AppShell` and the result passed via React Router's Outlet context. Child pages do not issue their own file-system requests.
-- **Permission is requested in WelcomePage.** `FileSystemHandle.requestPermission` must be called inside a user gesture. The "Choisir" and "Continuer avec" buttons are the correct entry points.
+- **Permission is requested in WelcomePage.** `FileSystemHandle.requestPermission` must be called inside a user gesture. The "Choose a folder" and "Continue with" buttons are the correct entry points.
+- **Language persistence.** When the app loads a config with `"language": "fr"`, it writes the value to `localStorage`. On the next page load i18next initialises with the persisted language before the first render, so even the Welcome page is already translated.
 
 ---
 

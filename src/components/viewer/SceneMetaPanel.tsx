@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Scene } from '../../lib/models'
+import { formatNumber } from '../../i18n'
 import StatusBadge from '../ui/StatusBadge'
 
 interface SceneMetaPanelProps {
@@ -7,6 +9,7 @@ interface SceneMetaPanelProps {
 }
 
 export default function SceneMetaPanel({ scene }: SceneMetaPanelProps) {
+  const { t } = useTranslation()
   const [synopsisExpanded, setSynopsisExpanded] = useState(false)
 
   return (
@@ -16,7 +19,7 @@ export default function SceneMetaPanel({ scene }: SceneMetaPanelProps) {
         <div className="flex items-center gap-2">
           <StatusBadge status={scene.status} />
           <span className="text-xs text-gray-500">
-            {scene.wordCount.toLocaleString('fr-FR')} mots
+            {formatNumber(scene.wordCount)} {t('meta.words')}
           </span>
         </div>
       </div>
@@ -31,7 +34,7 @@ export default function SceneMetaPanel({ scene }: SceneMetaPanelProps) {
             onClick={() => setSynopsisExpanded(e => !e)}
             className="mt-1 text-xs text-blue-500 hover:underline"
           >
-            {synopsisExpanded ? 'Réduire' : 'Voir plus'}
+            {synopsisExpanded ? t('meta.collapse') : t('meta.expand')}
           </button>
         </div>
       )}

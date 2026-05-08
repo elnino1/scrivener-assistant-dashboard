@@ -18,8 +18,11 @@ export interface Scene extends RegistryScene {
   reviewStatus: ReviewStatus
 }
 
+export type AppLanguage = 'en' | 'fr'
+
 export interface DashboardConfig {
   metadata_columns: string[]
+  language?: AppLanguage
 }
 
 export const DEFAULT_DASHBOARD_CONFIG: DashboardConfig = {

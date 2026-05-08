@@ -1,8 +1,11 @@
+import { useEffect } from 'react'
 import { useNavigate, Outlet, Navigate } from 'react-router-dom'
 import { usePersistedHandle } from '../../hooks/usePersistedHandle'
 import { useAssistantData } from '../../hooks/useAssistantData'
 import TopBar from './TopBar'
 import Spinner from '../ui/Spinner'
+import { useTranslation } from 'react-i18next'
+import i18n, { persistLanguage } from '../../i18n'
 import type { AssistantData } from '../../lib/models'
 
 export interface AppShellContext {
@@ -12,8 +15,15 @@ export interface AppShellContext {
 
 export default function AppShell() {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { savedHandle, clearHandle, loading: handleLoading } = usePersistedHandle()
   const { data, loading: dataLoading, error } = useAssistantData(savedHandle)
+
+  const lang = data?.config.language ?? 'en'
+  useEffect(() => {
+    persistLanguage(lang)
+    i18n.changeLanguage(lang)
+  }, [lang])
 
   if (handleLoading || dataLoading) {
     return (
@@ -33,7 +43,7 @@ export default function AppShell() {
           onClick={() => window.location.reload()}
           className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
         >
-          Réessayer
+          {t('shell.retry')}
         </button>
       </div>
     )

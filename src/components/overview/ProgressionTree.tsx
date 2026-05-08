@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Scene } from '../../lib/models'
+import { formatNumber } from '../../i18n'
 import ProgressBar from '../ui/ProgressBar'
 
 interface TreeNode {
@@ -51,6 +53,7 @@ function buildTree(scenes: Scene[]): TreeNode[] {
 }
 
 function TreeNodeView({ node }: { node: TreeNode }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(true)
 
   return (
@@ -62,7 +65,7 @@ function TreeNodeView({ node }: { node: TreeNode }) {
         <span className="text-gray-400">{open ? '▾' : '▸'}</span>
         <span className="flex-1">{node.label}</span>
         <span className="text-xs text-gray-400">
-          {node.wordCount.toLocaleString('fr-FR')} mots
+          {formatNumber(node.wordCount)} {t('progression.words')}
         </span>
       </button>
       {open && (
@@ -70,7 +73,7 @@ function TreeNodeView({ node }: { node: TreeNode }) {
           <ProgressBar
             value={node.writtenCount}
             max={node.totalCount}
-            label={`${node.writtenCount} / ${node.totalCount} rédigées`}
+            label={t('progression.writtenLabel', { written: node.writtenCount, total: node.totalCount })}
           />
           {node.children.map((child, i) => (
             <TreeNodeView key={`${child.label}-${i}`} node={child} />
@@ -82,16 +85,17 @@ function TreeNodeView({ node }: { node: TreeNode }) {
 }
 
 export default function ProgressionTree({ scenes }: { scenes: Scene[] }) {
+  const { t } = useTranslation()
   const roots = buildTree(scenes)
 
   if (roots.length === 0) {
-    return <p className="text-sm text-gray-400">Aucune scène.</p>
+    return <p className="text-sm text-gray-400">{t('progression.empty')}</p>
   }
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4">
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
-        Progression
+        {t('progression.heading')}
       </h2>
       {roots.map(node => (
         <TreeNodeView key={node.label} node={node} />

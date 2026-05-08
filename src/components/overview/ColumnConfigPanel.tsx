@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { DashboardConfig } from '../../lib/models'
 
 interface ColumnConfigPanelProps {
@@ -13,6 +14,7 @@ export default function ColumnConfigPanel({
   defaultConfig,
   onSave,
 }: ColumnConfigPanelProps) {
+  const { t } = useTranslation()
   const selected = new Set(columnConfig.metadata_columns)
 
   function handleToggle(key: string, checked: boolean) {
@@ -26,17 +28,17 @@ export default function ColumnConfigPanel({
     <div className="rounded-xl border border-gray-200 bg-white p-4">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-          Colonnes affichées
+          {t('columnPanel.heading')}
         </h2>
         <button
           onClick={() => onSave(defaultConfig)}
           className="text-xs text-gray-400 hover:text-gray-600"
         >
-          Réinitialiser
+          {t('columnPanel.reset')}
         </button>
       </div>
       {allKeys.length === 0 ? (
-        <p className="text-sm text-gray-400">Aucune métadonnée disponible.</p>
+        <p className="text-sm text-gray-400">{t('columnPanel.empty')}</p>
       ) : (
         <div className="flex flex-wrap gap-3">
           {allKeys.map(key => (

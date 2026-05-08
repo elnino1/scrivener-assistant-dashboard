@@ -48,13 +48,13 @@ beforeEach(() => {
 describe('WelcomePage', () => {
   it('renders the choose folder button after loading', async () => {
     render(<MemoryRouter future={future}><WelcomePage /></MemoryRouter>)
-    expect(await screen.findByRole('button', { name: /choisir/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /choose a folder/i })).toBeInTheDocument()
   })
 
   it('shows error when folder lacks scene_registry.json', async () => {
     mockValidate.mockResolvedValue(false)
     render(<MemoryRouter future={future}><WelcomePage /></MemoryRouter>)
-    const btn = await screen.findByRole('button', { name: /choisir/i })
+    const btn = await screen.findByRole('button', { name: /choose a folder/i })
     fireEvent.click(btn)
     await waitFor(() => {
       expect(screen.getByText(/scene_registry\.json/i)).toBeInTheDocument()
@@ -64,7 +64,7 @@ describe('WelcomePage', () => {
 
   it('navigates to /dashboard on valid folder', async () => {
     render(<MemoryRouter future={future}><WelcomePage /></MemoryRouter>)
-    const btn = await screen.findByRole('button', { name: /choisir/i })
+    const btn = await screen.findByRole('button', { name: /choose a folder/i })
     fireEvent.click(btn)
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/dashboard', expect.anything())
@@ -75,6 +75,6 @@ describe('WelcomePage', () => {
     mockIsSupported.mockReturnValue(false)
     render(<MemoryRouter future={future}><WelcomePage /></MemoryRouter>)
     expect(await screen.findByText(/chrome/i)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /choisir/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /choose a folder/i })).not.toBeInTheDocument()
   })
 })

@@ -78,7 +78,7 @@ describe('ColumnConfigPanel', () => {
         onSave={onSave}
       />,
     )
-    fireEvent.click(screen.getByRole('button', { name: /réinitialiser/i }))
+    fireEvent.click(screen.getByRole('button', { name: /reset/i }))
     expect(onSave).toHaveBeenCalledWith(DEFAULT_CONFIG)
   })
 

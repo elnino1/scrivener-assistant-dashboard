@@ -1,10 +1,5 @@
+import { useTranslation } from 'react-i18next'
 import type { ReviewStatus } from '../../lib/models'
-
-const label: Record<ReviewStatus, string> = {
-  todo: 'À faire',
-  in_progress: 'En cours',
-  rewritten: 'Réécrit',
-}
 
 const color: Record<ReviewStatus, string> = {
   todo: 'bg-gray-100 text-gray-600',
@@ -13,9 +8,15 @@ const color: Record<ReviewStatus, string> = {
 }
 
 export default function ReviewBadge({ status }: { status: ReviewStatus }) {
+  const { t } = useTranslation()
+  const labelKey: Record<ReviewStatus, string> = {
+    todo: t('reviewBadge.todo'),
+    in_progress: t('reviewBadge.inProgress'),
+    rewritten: t('reviewBadge.rewritten'),
+  }
   return (
     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${color[status]}`}>
-      {label[status]}
+      {labelKey[status]}
     </span>
   )
 }

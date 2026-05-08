@@ -1,18 +1,19 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import type { Scene, DashboardConfig } from '../../lib/models'
+import { formatNumber } from '../../i18n'
 import ReviewBadge from '../ui/ReviewBadge'
 import StatusBadge from '../ui/StatusBadge'
 
-function formatRelativeDate(dateStr: string | null): string {
+function formatRelativeDate(dateStr: string | null, t: TFunction): string {
   if (!dateStr) return ''
   const date = new Date(dateStr)
   const diffDays = Math.floor((Date.now() - date.getTime()) / 86_400_000)
-  if (diffDays === 0) return "aujourd'hui"
-  if (diffDays === 1) return 'il y a 1 j'
-  if (diffDays < 30) return `il y a ${diffDays} j`
-  const months = Math.floor(diffDays / 30)
-  return months === 1 ? 'il y a 1 mois' : `il y a ${months} mois`
+  if (diffDays === 0) return t('time.today')
+  if (diffDays < 30) return t('time.daysAgo', { count: diffDays })
+  return t('time.monthsAgo', { count: Math.floor(diffDays / 30) })
 }
 
 interface SceneRowProps {
@@ -21,8 +22,9 @@ interface SceneRowProps {
 }
 
 function SceneRow({ scene, columnConfig }: SceneRowProps) {
+  const { t } = useTranslation()
   const breadcrumb = scene.binderPath.slice(0, -1).join(' › ')
-  const relDate = formatRelativeDate(scene.reviewUpdatedAt)
+  const relDate = formatRelativeDate(scene.reviewUpdatedAt, t)
 
   return (
     <tr className="group relative border-b border-gray-100 hover:bg-gray-50">
@@ -46,7 +48,7 @@ function SceneRow({ scene, columnConfig }: SceneRowProps) {
         <StatusBadge status={scene.status} />
       </td>
       <td className="px-3 py-2 text-right text-sm tabular-nums text-gray-700">
-        {scene.wordCount.toLocaleString('fr-FR')}
+        {formatNumber(scene.wordCount)}
       </td>
       <td className="px-3 py-2">
         <div className="flex items-center gap-2">
@@ -69,6 +71,7 @@ interface SceneGridProps {
 }
 
 export default function SceneGrid({ scenes, columnConfig }: SceneGridProps) {
+  const { t } = useTranslation()
   const [filterThread, setFilterThread] = useState<string>('all')
 
   const threads = useMemo(() => {
@@ -91,10 +94,10 @@ export default function SceneGrid({ scenes, columnConfig }: SceneGridProps) {
             onChange={e => setFilterThread(e.target.value)}
             className="rounded border border-gray-200 px-2 py-1 text-sm text-gray-700"
           >
-            <option value="all">Tous les fils</option>
-            {threads.map(t => (
-              <option key={t} value={t}>
-                {t}
+            <option value="all">{t('grid.filterAll')}</option>
+            {threads.map(thread => (
+              <option key={thread} value={thread}>
+                {thread}
               </option>
             ))}
           </select>
@@ -104,11 +107,11 @@ export default function SceneGrid({ scenes, columnConfig }: SceneGridProps) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
-              <th className="px-3 py-3 text-left">Scène</th>
-              <th className="px-3 py-3 text-left">Fil narratif</th>
-              <th className="px-3 py-3 text-left">Statut</th>
-              <th className="px-3 py-3 text-right">Mots</th>
-              <th className="px-3 py-3 text-left">Révision</th>
+              <th className="px-3 py-3 text-left">{t('grid.colScene')}</th>
+              <th className="px-3 py-3 text-left">{t('grid.colThread')}</th>
+              <th className="px-3 py-3 text-left">{t('grid.colStatus')}</th>
+              <th className="px-3 py-3 text-right">{t('grid.colWords')}</th>
+              <th className="px-3 py-3 text-left">{t('grid.colReview')}</th>
               {columnConfig.metadata_columns.map(col => (
                 <th key={col} className="px-3 py-3 text-left">
                   {col}

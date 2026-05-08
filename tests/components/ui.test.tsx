@@ -6,17 +6,17 @@ import ProgressBar from '../../src/components/ui/ProgressBar'
 import EmptyState from '../../src/components/ui/EmptyState'
 
 describe('ReviewBadge', () => {
-  it('renders "À faire" for todo', () => {
+  it('renders "To review" for todo', () => {
     render(<ReviewBadge status="todo" />)
-    expect(screen.getByText('À faire')).toBeInTheDocument()
+    expect(screen.getByText('To review')).toBeInTheDocument()
   })
-  it('renders "En cours" for in_progress', () => {
+  it('renders "In progress" for in_progress', () => {
     render(<ReviewBadge status="in_progress" />)
-    expect(screen.getByText('En cours')).toBeInTheDocument()
+    expect(screen.getByText('In progress')).toBeInTheDocument()
   })
-  it('renders "Réécrit" for rewritten', () => {
+  it('renders "Rewritten" for rewritten', () => {
     render(<ReviewBadge status="rewritten" />)
-    expect(screen.getByText('Réécrit')).toBeInTheDocument()
+    expect(screen.getByText('Rewritten')).toBeInTheDocument()
   })
 })
 

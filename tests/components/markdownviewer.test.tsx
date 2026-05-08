@@ -81,11 +81,11 @@ describe('MarkdownViewer', () => {
     await waitFor(() => expect(screen.getByText('Permission denied')).toBeInTheDocument())
   })
 
-  it('expands synopsis on "Voir plus" click', async () => {
+  it('expands synopsis on "Show more" click', async () => {
     vi.mocked(readFile).mockResolvedValue('# Review')
     render(<MarkdownViewer file={REVIEW_FILE} scenes={SCENES} />)
-    await waitFor(() => screen.getByText('Voir plus'))
-    fireEvent.click(screen.getByText('Voir plus'))
-    expect(screen.getByText('Réduire')).toBeInTheDocument()
+    await waitFor(() => screen.getByText('Show more'))
+    fireEvent.click(screen.getByText('Show more'))
+    expect(screen.getByText('Show less')).toBeInTheDocument()
   })
 })

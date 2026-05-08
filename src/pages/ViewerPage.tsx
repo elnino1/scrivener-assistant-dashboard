@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import Sidebar from '../components/viewer/Sidebar'
 import MarkdownViewer from '../components/viewer/MarkdownViewer'
 import FileNav from '../components/viewer/FileNav'
@@ -18,6 +19,7 @@ function getFileGroup(file: FileEntry, data: AssistantData): FileEntry[] {
 
 export default function ViewerPage() {
   const { data } = useOutletContext<AppShellContext>()
+  const { t } = useTranslation()
   const [activeFile, setActiveFile] = useState<FileEntry | null>(null)
   const [searchParams] = useSearchParams()
 
@@ -62,9 +64,7 @@ export default function ViewerPage() {
             </>
           ) : (
             <div className="flex h-full items-center justify-center">
-              <p className="text-sm text-gray-400">
-                Sélectionnez un fichier dans la barre latérale.
-              </p>
+              <p className="text-sm text-gray-400">{t('viewer.noFile')}</p>
             </div>
           )}
         </div>

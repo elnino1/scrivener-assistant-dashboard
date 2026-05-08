@@ -51,17 +51,17 @@ const defaultProps = {
 describe('Sidebar', () => {
   it('renders all six sections', () => {
     render(<Sidebar {...defaultProps} />)
-    expect(screen.getByText(/révisions/i)).toBeInTheDocument()
-    expect(screen.getByText(/résumés/i)).toBeInTheDocument()
-    expect(screen.getByText(/monde/i)).toBeInTheDocument()
-    expect(screen.getByText(/état/i)).toBeInTheDocument()
+    expect(screen.getByText(/reviews/i)).toBeInTheDocument()
+    expect(screen.getByText(/summaries/i)).toBeInTheDocument()
+    expect(screen.getByText(/world/i)).toBeInTheDocument()
+    expect(screen.getByText(/state/i)).toBeInTheDocument()
     expect(screen.getByText(/notes/i)).toBeInTheDocument()
-    expect(screen.getByText(/invites/i)).toBeInTheDocument()
+    expect(screen.getByText(/prompts/i)).toBeInTheDocument()
   })
 
   it('renders scene titles in the hierarchy', () => {
     render(<Sidebar {...defaultProps} />)
-    // titles appear in both Révisions and Résumés sections
+    // titles appear in both Reviews and Summaries sections
     expect(screen.getAllByText('Scene A').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Scene B').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Scene C').length).toBeGreaterThan(0)
@@ -113,7 +113,7 @@ describe('Sidebar', () => {
     const notesHeader = screen.getByRole('button', { name: /▾\s*notes/i })
     fireEvent.click(notesHeader)
     // After collapse, the empty state message disappears
-    expect(screen.queryAllByText(/aucun fichier/i).length).toBeLessThan(
+    expect(screen.queryAllByText(/no files/i).length).toBeLessThan(
       screen.getAllByRole('button').length,
     )
   })
