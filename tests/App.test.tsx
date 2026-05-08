@@ -27,9 +27,10 @@ describe('stub pages', () => {
     expect(await screen.findByRole('button', { name: /choisir/i })).toBeInTheDocument()
   })
 
-  it('renders DashboardPage', () => {
+  it('renders DashboardPage loading state', () => {
     render(<MemoryRouter future={future}><DashboardPage /></MemoryRouter>)
-    expect(screen.getByRole('heading', { name: /dashboard/i })).toBeInTheDocument()
+    // shows spinner while usePersistedHandle loads from IndexedDB
+    expect(document.querySelector('.animate-spin')).toBeInTheDocument()
   })
 
   it('renders ViewerPage', () => {
