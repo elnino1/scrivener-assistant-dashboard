@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { usePersistedHandle } from '../hooks/usePersistedHandle'
-import { useAssistantData } from '../hooks/useAssistantData'
+import { useOutletContext, useSearchParams } from 'react-router-dom'
 import Sidebar from '../components/viewer/Sidebar'
 import MarkdownViewer from '../components/viewer/MarkdownViewer'
 import FileNav from '../components/viewer/FileNav'
-import Spinner from '../components/ui/Spinner'
+import type { AppShellContext } from '../components/layout/AppShell'
 import type { AssistantData, FileEntry } from '../lib/models'
 
 function getFileGroup(file: FileEntry, data: AssistantData): FileEntry[] {
@@ -18,13 +16,14 @@ function getFileGroup(file: FileEntry, data: AssistantData): FileEntry[] {
   return []
 }
 
-function ViewerContent({ data }: { data: AssistantData }) {
+export default function ViewerPage() {
+  const { data } = useOutletContext<AppShellContext>()
   const [activeFile, setActiveFile] = useState<FileEntry | null>(null)
   const [searchParams] = useSearchParams()
 
   useEffect(() => {
     const uuid = searchParams.get('scene')
-    if (!uuid || !data) return
+    if (!uuid) return
     const file =
       data.reviewFiles.find(f => f.path.includes(uuid)) ??
       data.summaryFiles.find(f => f.path.includes(uuid))
@@ -34,7 +33,7 @@ function ViewerContent({ data }: { data: AssistantData }) {
   const group = activeFile ? getFileGroup(activeFile, data) : []
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="flex flex-1 overflow-hidden">
       <div className="w-64 flex-shrink-0 overflow-hidden">
         <Sidebar
           scenes={data.scenes}
@@ -50,15 +49,11 @@ function ViewerContent({ data }: { data: AssistantData }) {
       </div>
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <div className="flex items-center gap-4 border-b border-gray-200 bg-white px-6 py-3">
-          <Link to="/dashboard" className="text-sm text-gray-500 hover:text-gray-700">
-            ← Tableau de bord
-          </Link>
-          {activeFile && group.length > 0 && (
+        {activeFile && group.length > 0 && (
+          <div className="flex items-center border-b border-gray-200 bg-white px-6 py-2">
             <FileNav group={group} current={activeFile} onSelect={setActiveFile} />
-          )}
-        </div>
-
+          </div>
+        )}
         <div className="flex-1 overflow-y-auto p-6">
           {activeFile ? (
             <>
@@ -76,31 +71,4 @@ function ViewerContent({ data }: { data: AssistantData }) {
       </div>
     </div>
   )
-}
-
-export default function ViewerPage() {
-  const { savedHandle, loading: handleLoading } = usePersistedHandle()
-  const { data, loading: dataLoading, error } = useAssistantData(savedHandle)
-
-  if (handleLoading || dataLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Spinner />
-      </div>
-    )
-  }
-
-  if (!savedHandle) return <Navigate to="/" replace />
-
-  if (error) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-red-600">{error}</p>
-      </div>
-    )
-  }
-
-  if (!data) return null
-
-  return <ViewerContent data={data} />
 }

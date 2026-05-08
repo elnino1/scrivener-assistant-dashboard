@@ -4,27 +4,22 @@ import { MemoryRouter } from 'react-router-dom'
 import DashboardPage from '../../src/pages/DashboardPage'
 import type { AssistantData, DashboardConfig } from '../../src/lib/models'
 
-vi.mock('../../src/hooks/usePersistedHandle', () => ({
-  usePersistedHandle: vi.fn(),
-}))
-
-vi.mock('../../src/hooks/useAssistantData', () => ({
-  useAssistantData: vi.fn(),
-}))
+vi.mock('react-router-dom', async importOriginal => {
+  const actual = await importOriginal<typeof import('react-router-dom')>()
+  return { ...actual, useOutletContext: vi.fn() }
+})
 
 vi.mock('../../src/hooks/useColumnConfig', () => ({
   useColumnConfig: vi.fn(),
 }))
 
-import { usePersistedHandle } from '../../src/hooks/usePersistedHandle'
-import { useAssistantData } from '../../src/hooks/useAssistantData'
+import { useOutletContext } from 'react-router-dom'
 import { useColumnConfig } from '../../src/hooks/useColumnConfig'
 
-const mockHandle = {} as FileSystemDirectoryHandle
 const mockConfig: DashboardConfig = { metadata_columns: ['Score'] }
 
 const mockData: AssistantData = {
-  rootHandle: mockHandle,
+  rootHandle: {} as FileSystemDirectoryHandle,
   projectName: 'Mon Livre',
   generatedAt: '2024-01-01T00:00:00Z',
   scenes: [
@@ -54,13 +49,17 @@ const mockData: AssistantData = {
 
 function wrap(ui: React.ReactElement) {
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter
+      initialEntries={['/dashboard']}
+      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+    >
       {ui}
     </MemoryRouter>,
   )
 }
 
 beforeEach(() => {
+  vi.mocked(useOutletContext).mockReturnValue({ data: mockData, clearHandle: vi.fn() })
   vi.mocked(useColumnConfig).mockReturnValue({
     columnConfig: mockConfig,
     saveColumnConfig: vi.fn().mockResolvedValue(undefined),
@@ -69,62 +68,18 @@ beforeEach(() => {
 })
 
 describe('DashboardPage', () => {
-  it('shows spinner while loading', () => {
-    vi.mocked(usePersistedHandle).mockReturnValue({
-      savedHandle: null,
-      saveHandle: vi.fn(),
-      clearHandle: vi.fn(),
-      loading: true,
-    })
-    vi.mocked(useAssistantData).mockReturnValue({ data: null, loading: true, error: null })
-
+  it('renders StatsBar and scene grid', () => {
     wrap(<DashboardPage />)
-    expect(document.querySelector('.animate-spin')).toBeInTheDocument()
-  })
-
-  it('redirects to / when no handle after loading', () => {
-    vi.mocked(usePersistedHandle).mockReturnValue({
-      savedHandle: null,
-      saveHandle: vi.fn(),
-      clearHandle: vi.fn(),
-      loading: false,
-    })
-    vi.mocked(useAssistantData).mockReturnValue({ data: null, loading: false, error: null })
-
-    wrap(<DashboardPage />)
-    expect(screen.queryByText('Dashboard')).not.toBeInTheDocument()
-  })
-
-  it('shows error message when hook returns error', () => {
-    vi.mocked(usePersistedHandle).mockReturnValue({
-      savedHandle: mockHandle,
-      saveHandle: vi.fn(),
-      clearHandle: vi.fn(),
-      loading: false,
-    })
-    vi.mocked(useAssistantData).mockReturnValue({
-      data: null,
-      loading: false,
-      error: 'Fichier introuvable',
-    })
-
-    wrap(<DashboardPage />)
-    expect(screen.getByText('Fichier introuvable')).toBeInTheDocument()
-  })
-
-  it('renders project name and key sections when data is ready', () => {
-    vi.mocked(usePersistedHandle).mockReturnValue({
-      savedHandle: mockHandle,
-      saveHandle: vi.fn(),
-      clearHandle: vi.fn(),
-      loading: false,
-    })
-    vi.mocked(useAssistantData).mockReturnValue({ data: mockData, loading: false, error: null })
-
-    wrap(<DashboardPage />)
-    expect(screen.getByText('Mon Livre')).toBeInTheDocument()
-    expect(screen.getByText('Changer de livre')).toBeInTheDocument()
-    expect(screen.getByText('Configurer les colonnes')).toBeInTheDocument()
     expect(screen.getByText('Scène 1')).toBeInTheDocument()
+  })
+
+  it('shows Configurer les colonnes button', () => {
+    wrap(<DashboardPage />)
+    expect(screen.getByRole('button', { name: /configurer les colonnes/i })).toBeInTheDocument()
+  })
+
+  it('renders progression tree section', () => {
+    wrap(<DashboardPage />)
+    expect(screen.getByText('Progression')).toBeInTheDocument()
   })
 })
