@@ -25,6 +25,7 @@ export default function TopBar({ projectName, onChangeLivre }: TopBarProps) {
           {t('nav.dashboard')}
         </Link>
       </nav>
+      <span className="text-xs text-gray-300">v{__APP_VERSION__}</span>
       <button
         onClick={onChangeLivre}
         className="text-sm text-gray-500 hover:text-gray-700"
